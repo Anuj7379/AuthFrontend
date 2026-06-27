@@ -1,0 +1,203 @@
+<main class="shell">
+  <section class="auth-panel">
+    <div class="brand-row">
+      <div class="brand-mark">A</div>
+      <div>
+        <p class="eyebrow">AuthSystem</p>
+        <h1>Account access</h1>
+      </div>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="Authentication mode">
+      <button
+        type="button"
+        [class.active]="mode() === 'login'"
+        (click)="setMode('login')"
+      >
+        Login
+      </button>
+      <button
+        type="button"
+        [class.active]="mode() === 'register'"
+        (click)="setMode('register')"
+      >
+        Register
+      </button>
+    </div>
+
+    @if (message()) {
+      <div class="notice success">{{ message() }}</div>
+    }
+
+    @if (error()) {
+      <div class="notice error">{{ error() }}</div>
+    }
+
+    @if (mode() === 'login') {
+      <form [formGroup]="loginForm" (ngSubmit)="login()" class="form-grid">
+        <label>
+          Email
+          <input type="email" formControlName="email" autocomplete="email" />
+          @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+            <span class="field-error">Enter a valid email.</span>
+          }
+        </label>
+
+        <label>
+          Password
+          <input
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+          @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+            <span class="field-error">Password is required.</span>
+          }
+        </label>
+
+        <button type="submit" class="primary" [disabled]="loading()">
+          {{ loading() ? 'Working...' : 'Login' }}
+        </button>
+      </form>
+    } @else {
+      <form [formGroup]="registerForm" (ngSubmit)="register()" class="form-grid">
+        <label>
+          Full name
+          <input type="text" formControlName="name" autocomplete="name" />
+          @if (registerForm.controls.name.touched && registerForm.controls.name.invalid) {
+            <span class="field-error">Use at least 2 characters.</span>
+          }
+        </label>
+
+        <label>
+          Email
+          <input type="email" formControlName="email" autocomplete="email" />
+          @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) {
+            <span class="field-error">Enter a valid email.</span>
+          }
+        </label>
+
+        <label>
+          Password
+          <input
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+          />
+          @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
+            <span class="field-error">Use at least 6 characters.</span>
+          }
+        </label>
+
+        <button type="submit" class="primary" [disabled]="loading()">
+          {{ loading() ? 'Working...' : 'Create account' }}
+        </button>
+      </form>
+    }
+  </section>
+
+  <section class="profile-panel">
+    <div class="profile-header">
+      <div>
+        <p class="eyebrow">Profile setup</p>
+        <h2>{{ isLoggedIn() ? profile()?.name : 'Sign in to continue' }}</h2>
+      </div>
+
+      @if (isLoggedIn()) {
+        <span class="status-pill" [class.complete]="profile()?.isProfileComplete">
+          {{ completionLabel() }}
+        </span>
+      }
+    </div>
+
+    @if (isLoggedIn()) {
+      <div class="profile-summary">
+        <div class="avatar">
+          @if (profile()?.profileImageUrl) {
+            <img [src]="profile()?.profileImageUrl" alt="Profile image" />
+          } @else {
+            <span>{{ profile()?.name?.charAt(0) || 'U' }}</span>
+          }
+        </div>
+
+        <div>
+          <strong>{{ profile()?.email }}</strong>
+          <p>{{ profile()?.bio || 'No bio added yet.' }}</p>
+        </div>
+      </div>
+
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
+        <label>
+          Full name
+          <input type="text" formControlName="name" autocomplete="name" />
+          @if (profileForm.controls.name.touched && profileForm.controls.name.invalid) {
+            <span class="field-error">Use at least 2 characters.</span>
+          }
+        </label>
+
+        <label>
+          Email
+          <input type="email" formControlName="email" autocomplete="email" />
+          @if (profileForm.controls.email.touched && profileForm.controls.email.invalid) {
+            <span class="field-error">Enter a valid email.</span>
+          }
+        </label>
+
+        <label>
+          Phone number
+          <input type="tel" formControlName="phoneNumber" autocomplete="tel" />
+        </label>
+
+        <label>
+          Date of birth
+          <input type="date" formControlName="dateOfBirth" />
+        </label>
+
+        <label class="full">
+          Address
+          <input type="text" formControlName="address" autocomplete="street-address" />
+        </label>
+
+        <label class="full">
+          Profile image URL
+          <input type="url" formControlName="profileImageUrl" />
+        </label>
+
+        <label class="full">
+          Bio
+          <textarea rows="4" formControlName="bio"></textarea>
+        </label>
+
+        <div class="actions full">
+          <button type="submit" class="primary" [disabled]="loading()">
+            {{ loading() ? 'Saving...' : 'Save profile' }}
+          </button>
+          <button type="button" class="secondary" (click)="loadProfile()" [disabled]="loading()">
+            Refresh
+          </button>
+          <button type="button" class="secondary" (click)="logout()" [disabled]="loading()">
+            Logout
+          </button>
+          <button type="button" class="danger" (click)="deleteAccount()" [disabled]="loading()">
+            Delete
+          </button>
+        </div>
+      </form>
+    } @else if (loading()) {
+      <div class="empty-state">
+        <div class="empty-art">
+          <span></span>
+        </div>
+        <h2>Checking session</h2>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <div class="empty-art">
+          <span></span>
+        </div>
+        <h2>Profile tools unlock after login</h2>
+        <p>Use the auth panel to create an account or sign in, then complete your profile details here.</p>
+      </div>
+    }
+  </section>
+</main>

@@ -1,0 +1,9 @@
+services:
+  - type: static
+    name: auth-frontend
+    buildCommand: npm run build
+    staticPublishPath: dist/AuthFrontend/browser
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
